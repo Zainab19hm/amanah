@@ -1,0 +1,97 @@
+<ui:FluentWindow x:Class="Amanah.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:Amanah.App.ViewModels"
+                 xmlns:views="clr-namespace:Amanah.App.Views"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+                 Title="أمانة"
+                 Width="1200" Height="780" MinWidth="980" MinHeight="620"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 Background="{StaticResource PageBrush}"
+                 FontFamily="{StaticResource AppFont}">
+
+    <ui:FluentWindow.Resources>
+        <!-- كل ViewModel يُعرض بواجهته -->
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CustomersViewModel}">
+            <views:CustomersView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CustomerStatementViewModel}">
+            <views:CustomerStatementView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView />
+        </DataTemplate>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="أمانة · دفتر ديون الزبائن" FlowDirection="LeftToRight" />
+
+        <!-- واجهة عربية من اليمين لليسار (NFR-03) -->
+        <Grid Grid.Row="1" FlowDirection="RightToLeft">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- القائمة الجانبية -->
+            <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="12,12,12,16">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,4,8,22">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource AccentBrush}">
+                            <TextBlock Text="أ" Foreground="White" FontSize="22" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0" />
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="أمانة" FontSize="20" FontWeight="Bold" />
+                            <TextBlock Text="دفتر الديون" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock DockPanel.Dock="Bottom" Text="يعمل بدون إنترنت · الإصدار 1.0"
+                               FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="8,0" />
+
+                    <ListBox ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
+                             Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="Margin" Value="0,2" />
+                                <Setter Property="Padding" Value="12,10" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:NavItem}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" />
+                                    <TextBlock Text="{Binding Title}" FontSize="15" Margin="12,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- الصفحة الحالية -->
+            <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Focusable="False" />
+        </Grid>
+    </Grid>
+</ui:FluentWindow>
