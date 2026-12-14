@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="260" />
         </Grid.ColumnDefinitions>
 
         <!-- رأس الصفحة -->
@@ -35,7 +35,7 @@
                 <TextBlock Style="{StaticResource PageSubtitle}">
                     <Run Text="كشف حساب" />
                     <Run Text="·" />
-                    <Run Text="{Binding Phone, Mode=OneWay, TargetNullValue='بدون هاتف'}" />
+                    <Run Text="{Binding PhoneText, Mode=OneWay}" />
                 </TextBlock>
             </StackPanel>
         </DockPanel>
@@ -107,22 +107,20 @@
                 <DataGrid Style="{StaticResource AppGrid}" ItemsSource="{Binding Rows}"
                           Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="التاريخ" Binding="{Binding DateText}" Width="100"
-                                            ElementStyle="{StaticResource CellCenter}" />
-                        <DataGridTextColumn Header="النوع" Binding="{Binding TypeText}" Width="60"
-                                            ElementStyle="{StaticResource CellCenter}" />
-                        <DataGridTextColumn Header="دين" Binding="{Binding DebtText}" Width="*"
-                                            ElementStyle="{StaticResource CellNumber}" />
-                        <DataGridTextColumn Header="دفعة" Binding="{Binding PaymentText}" Width="*"
-                                            ElementStyle="{StaticResource CellNumber}" />
-                        <DataGridTextColumn Header="الاستحقاق" Binding="{Binding DueDateText}" Width="100"
-                                            ElementStyle="{StaticResource CellCenter}" />
-                        <DataGridTextColumn Header="الحالة" Binding="{Binding StatusText}" Width="1.3*"
-                                            ElementStyle="{StaticResource CellText}" />
-                        <DataGridTextColumn Header="الرصيد" Binding="{Binding RunningBalanceText}" Width="*"
-                                            ElementStyle="{StaticResource CellNumber}" FontWeight="SemiBold" />
-                        <DataGridTextColumn Header="ملاحظة" Binding="{Binding Note}" Width="1.3*"
-                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="التاريخ" Binding="{Binding DateText}" Width="Auto"
+                                            ElementStyle="{StaticResource CellTight}" />
+                        <DataGridTextColumn Header="البيان" Binding="{Binding Description}" Width="*" MinWidth="70"
+                                            ElementStyle="{StaticResource CellTight}" />
+                        <DataGridTextColumn Header="دين" Binding="{Binding DebtText}" Width="Auto"
+                                            ElementStyle="{StaticResource CellTight}" />
+                        <DataGridTextColumn Header="دفعة" Binding="{Binding PaymentText}" Width="Auto"
+                                            ElementStyle="{StaticResource CellTight}" />
+                        <DataGridTextColumn Header="الاستحقاق" Binding="{Binding DueDateText}" Width="Auto"
+                                            ElementStyle="{StaticResource CellTight}" />
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding StatusText}" Width="Auto"
+                                            ElementStyle="{StaticResource CellTight}" />
+                        <DataGridTextColumn Header="الرصيد" Binding="{Binding RunningBalanceText}" Width="Auto"
+                                            ElementStyle="{StaticResource CellTight}" FontWeight="SemiBold" />
                         <DataGridTemplateColumn Width="44">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -162,11 +160,11 @@
                             FontSize="18" FlowDirection="LeftToRight" PlaceholderText="0" MaxLength="20" />
 
                 <TextBlock Style="{StaticResource FieldLabel}" Text="التاريخ" />
-                <DatePicker SelectedDate="{Binding Date}" FlowDirection="LeftToRight" />
+                <DatePicker SelectedDate="{Binding Date}" SelectedDateFormat="Short" FlowDirection="LeftToRight" />
 
                 <StackPanel Visibility="{Binding IsDebt, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="تاريخ الاستحقاق (اختياري)" />
-                    <DatePicker SelectedDate="{Binding DueDate}" FlowDirection="LeftToRight" />
+                    <DatePicker SelectedDate="{Binding DueDate}" SelectedDateFormat="Short" FlowDirection="LeftToRight" />
                 </StackPanel>
 
                 <TextBlock Style="{StaticResource FieldLabel}" Text="ملاحظة (اختياري)" />

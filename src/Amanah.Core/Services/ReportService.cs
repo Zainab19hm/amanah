@@ -14,6 +14,7 @@ public sealed class ReportService(
     Func<DateTime>? clock = null)
 {
     private static readonly string[] Fonts = ["Segoe UI", "Arial", "Tahoma"];
+    private const string Ink = "#1F2328";
     private const string Red = "#C62828";
     private const string Green = "#2E7D32";
     private const string Border = "#D0D7DE";
@@ -70,7 +71,7 @@ public sealed class ReportService(
                     row.RelativeItem().Text(t =>
                     {
                         t.Span("الهاتف: ").SemiBold();
-                        t.Span(customer.Phone ?? "—");
+                        t.Span(customer.Phone is null ? "—" : Domain.Phone.Display(customer.Phone));
                     });
                     row.RelativeItem().Text(t =>
                     {
@@ -112,7 +113,7 @@ public sealed class ReportService(
 
                     foreach (var r in rows)
                     {
-                        var color = r.IsOverdue ? Red : Colors.Black;
+                        var color = r.IsOverdue ? Red : Ink;
                         Cell(table).AlignCenter().Text(r.DateText).FontColor(color);
                         Cell(table).AlignCenter().Text(r.TypeText).FontColor(color);
                         Cell(table).Text(r.Note ?? (r.IsOverdue ? "متأخر" : "")).FontColor(color);
@@ -126,7 +127,7 @@ public sealed class ReportService(
                 col.Item().PaddingTop(14).AlignLeft().Width(240).Table(t =>
                 {
                     t.ColumnsDefinition(c => { c.RelativeColumn(); c.RelativeColumn(); });
-                    SummaryRow(t, "مجموع الديون", Money.Format(ledger.TotalDebts), Colors.Black);
+                    SummaryRow(t, "مجموع الديون", Money.Format(ledger.TotalDebts), Ink);
                     SummaryRow(t, "مجموع الدفعات", Money.Format(ledger.TotalPayments), Green);
                     if (ledger.IsOverdue)
                         SummaryRow(t, "منه متأخر", Money.Format(ledger.OverdueAmount), Red);

@@ -53,7 +53,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="الاسم" Binding="{Binding Name}" Width="2*"
                                             ElementStyle="{StaticResource CellText}" />
-                        <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="1.4*"
+                        <DataGridTextColumn Header="الهاتف" Binding="{Binding PhoneText}" Width="1.4*"
                                             ElementStyle="{StaticResource CellText}" />
                         <DataGridTextColumn Header="الرصيد" Binding="{Binding BalanceText}" Width="*"
                                             ElementStyle="{StaticResource CellNumber}" />

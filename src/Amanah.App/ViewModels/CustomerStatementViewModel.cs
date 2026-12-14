@@ -31,7 +31,11 @@ public sealed partial class CustomerStatementViewModel(
     public ObservableCollection<StatementRow> Rows { get; } = new();
 
     [ObservableProperty] private string _name = "";
-    [ObservableProperty] private string _phone = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PhoneText))]
+    private string _phone = "";
+
+    public string PhoneText => Core.Domain.Phone.Display(Phone);
     [ObservableProperty] private string _notes = "";
     [ObservableProperty] private string _currency = "";
 

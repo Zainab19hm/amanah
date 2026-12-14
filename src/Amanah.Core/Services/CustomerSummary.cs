@@ -18,6 +18,7 @@ public sealed class CustomerSummary
     public Rating Rating { get; init; }
 
     public bool IsOverdue => OverdueAmount > 0;
+    public string PhoneText => Domain.Phone.Display(Phone);
     public string BalanceText => Money.Format(Balance);
     public string OverdueAmountText => Money.Format(OverdueAmount);
     public string RatingText => Rating.ToArabic();

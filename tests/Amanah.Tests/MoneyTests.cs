@@ -48,5 +48,5 @@ public class MoneyTests
 
     [Fact]
     public void Negative_amount_keeps_minus_on_the_left_in_rtl() =>
-        Assert.Equal("‪-50‬", Money.Format(-5000));
+        Assert.Equal("\u200E-50", Money.Format(-5000));
 }

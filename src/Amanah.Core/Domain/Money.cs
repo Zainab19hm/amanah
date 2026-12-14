@@ -60,13 +60,13 @@ public static class Money
 
     /// <summary>يعرض المبلغ المخزَّن: 150050 ← "1,500.5".</summary>
     /// <remarks>
-    /// السالب يُحاط بعلامتي اتجاه (LRE … PDF) حتى تبقى إشارة الناقص على يسار الرقم
+    /// السالب يُحاط بعلامتي اتجاه (LRM) حتى تبقى إشارة الناقص على يسار الرقم
     /// داخل واجهة من اليمين لليسار، وإلا ظهر "50-" بدل "-50".
     /// </remarks>
     public static string Format(long amount)
     {
         var text = ((decimal)amount / Scale).ToString("#,##0.##", CultureInfo.InvariantCulture);
-        return amount < 0 ? "\u202A" + text + "\u202C" : text;
+        return amount < 0 ? "\u200E" + text : text;
     }
 
     /// <summary>يعرض المبلغ للتعديل بدون فواصل الآلاف: 150050 ← "1500.5".</summary>

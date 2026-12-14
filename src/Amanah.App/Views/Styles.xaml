@@ -106,6 +106,14 @@
         <Setter Property="Margin" Value="8,0" />
     </Style>
 
+    <!-- خلية مضغوطة لجدول الكشف كثير الأعمدة -->
+    <Style x:Key="CellTight" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
     <Style x:Key="CellText" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />

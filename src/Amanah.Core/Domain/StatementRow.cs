@@ -24,6 +24,9 @@ public sealed record StatementRow(
     public string DebtText => IsDebt ? Money.Format(Amount) : "";
     public string PaymentText => IsDebt ? "" : Money.Format(Amount);
     public string AmountText => Money.Format(Amount);
+
+    /// <summary>الملاحظة إن وُجدت، وإلا نوع الحركة.</summary>
+    public string Description => string.IsNullOrWhiteSpace(Note) ? TypeText : Note;
     public string RunningBalanceText => Money.Format(RunningBalance);
 
     /// <summary>حالة الدين: مسدَّد، متبقٍّ منه، أو متأخر.</summary>
