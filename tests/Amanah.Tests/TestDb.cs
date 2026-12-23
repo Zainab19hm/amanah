@@ -1,33 +1,33 @@
-using Amanah.Core.Data;
-using Amanah.Core.Services;
-using Microsoft.Data.Sqlite;
+// DatabaseHelper is static, so tests share one temporary folder and run one at a time
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace Amanah.Tests;
 
-/// <summary>قاعدة بيانات SQLite مؤقتة لكل اختبار، تُحذف بعده.</summary>
-public sealed class TestDb : IDisposable
+/// <summary>قاعدة بيانات فارغة في مجلد مؤقت لكل اختبار.</summary>
+public abstract class TestDb
 {
-    public static readonly DateTime Today = new(2026, 6, 15);
+    protected static readonly DateTime Today = new(2026, 6, 15);
 
-    public string Folder { get; } = Path.Combine(Path.GetTempPath(), "amanah-tests", Guid.NewGuid().ToString("N"));
-    public Database Database { get; }
-    public CustomerService Customers { get; }
-    public TransactionService Transactions { get; }
-    public SettingsService Settings { get; }
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void UseTemporaryFolder() =>
+        Environment.SetEnvironmentVariable("AMANAH_DATA",
+            Path.Combine(Path.GetTempPath(), "amanah-tests", Guid.NewGuid().ToString("N")));
 
-    public TestDb()
+    protected TestDb()
     {
-        Directory.CreateDirectory(Folder);
-        Database = new Database(Path.Combine(Folder, "amanah.db"));
-        Database.EnsureCreated();
-        Customers = new CustomerService(Database, () => Today);
-        Transactions = new TransactionService(Database, () => Today);
-        Settings = new SettingsService(Database);
+        if (Directory.Exists(DatabaseHelper.DataFolder))
+            Directory.Delete(DatabaseHelper.DataFolder, recursive: true);
+        DatabaseHelper.InitializeDatabase();
     }
 
-    public void Dispose()
-    {
-        SqliteConnection.ClearAllPools();
-        try { Directory.Delete(Folder, recursive: true); } catch (IOException) { }
-    }
+    protected static int AddCustomer(string name, string phone = "") =>
+        DatabaseHelper.AddCustomer(new Customer { Name = name, Phone = phone });
+
+    protected static void AddDebt(int customerId, long amount, DateTime date, DateTime? due = null) =>
+        DatabaseHelper.AddTransaction(new Transaction
+        { CustomerId = customerId, IsDebt = true, Amount = amount, Date = date, DueDate = due });
+
+    protected static void AddPayment(int customerId, long amount, DateTime date) =>
+        DatabaseHelper.AddTransaction(new Transaction
+        { CustomerId = customerId, Amount = amount, Date = date });
 }

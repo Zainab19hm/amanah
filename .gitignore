@@ -485,6 +485,3 @@ $RECYCLE.BIN/
 
 # Project documentation stays local
 *.pdf
-
-# The macOS "*.app" rule above also matches this project folder on Windows
-!/src/Amanah.App/

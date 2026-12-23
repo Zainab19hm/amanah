@@ -1,0 +1,159 @@
+<Window x:Class="Amanah.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="الإعدادات"
+        Height="640" Width="620"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        FlowDirection="RightToLeft"
+        Background="#F1F5F9"
+        FontFamily="Segoe UI"
+        FontSize="13">
+
+    <Window.Resources>
+
+        <!-- ========== Colors ========== -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#2563EB"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#DC2626"/>
+        <SolidColorBrush x:Key="SuccessBrush" Color="#166534"/>
+        <SolidColorBrush x:Key="BorderBrushSoft" Color="#CBD5E1"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#64748B"/>
+
+        <!-- ========== Card Shadow ========== -->
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="14" ShadowDepth="1" Opacity="0.10" Color="Black"/>
+
+        <!-- ========== Card ========== -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
+        </Style>
+
+        <!-- ========== Field Label ========== -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+
+        <!-- ========== TextBox ========== -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#94A3B8"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#2563EB"/>
+                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ========== Rounded Button ========== -->
+        <Style x:Key="RoundedButton" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="15">
+
+            <!-- ========== Shop Information ========== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="بيانات المحل" FontSize="20" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,14"/>
+
+                    <TextBlock Text="اسم المحل" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="txtShopName" MaxLength="200"/>
+
+                    <TextBlock Text="العملة" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="txtCurrency" MaxLength="20"/>
+
+                    <TextBlock Text="نص تذكير واتساب" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="txtReminder" MaxLength="1000" Height="80" Padding="10,6" Margin="0,0,0,6"
+                             AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
+                    <TextBlock Text="يمكنك استخدام: {name} اسم الزبون، {balance} الرصيد، {currency} العملة، {shop} اسم المحل."
+                               TextWrapping="Wrap" Foreground="{StaticResource TextMuted}" Margin="0,0,0,14"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="حفظ الإعدادات" Style="{StaticResource RoundedButton}" Click="Save_Click"/>
+                        <Button Content="النص الافتراضي" Margin="8,0,0,0" Background="#E2E8F0" Foreground="#1E3A8A"
+                                Style="{StaticResource RoundedButton}" Click="ResetReminder_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ========== Backup ========== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="النسخ الاحتياطي والاستعادة" FontSize="20" FontWeight="Bold" Foreground="#1E3A5F"/>
+                    <TextBlock Text="يأخذ التطبيق نسخة تلقائية كل يوم، ونسخة قبل أي استعادة."
+                               Foreground="{StaticResource TextMuted}" Margin="0,3,0,14"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="نسخ احتياطي الآن" Style="{StaticResource RoundedButton}" Click="Backup_Click"/>
+                        <Button Content="استعادة من نسخة" Margin="8,0,0,0" Background="{StaticResource DangerBrush}"
+                                Style="{StaticResource RoundedButton}" Click="Restore_Click"/>
+                        <Button Content="فتح مجلد البيانات" Margin="8,0,0,0" Background="#E2E8F0" Foreground="#1E3A8A"
+                                Style="{StaticResource RoundedButton}" Click="OpenFolder_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

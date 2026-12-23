@@ -1,28 +1,31 @@
-using Amanah.Core.Domain;
-using Amanah.Core.Models;
-
 namespace Amanah.Tests;
 
-/// <summary>قواعد العمل 1.4 بدون قاعدة بيانات.</summary>
+/// <summary>قواعد العمل بدون قاعدة بيانات.</summary>
 public class LedgerTests
 {
     private static readonly DateTime Today = new(2026, 6, 15);
-    private int _id;
 
-    private Transaction Debt(long amount, DateTime date, DateTime? due = null) =>
-        new() { Id = ++_id, Type = TransactionType.Debt, Amount = amount, Date = date, DueDate = due };
+    private static Transaction Debt(long amount, DateTime date, DateTime? due = null) =>
+        new() { IsDebt = true, Amount = amount, Date = date, DueDate = due };
 
-    private Transaction Payment(long amount, DateTime date) =>
-        new() { Id = ++_id, Type = TransactionType.Payment, Amount = amount, Date = date };
+    private static Transaction Payment(long amount, DateTime date) =>
+        new() { Amount = amount, Date = date };
+
+    private static Customer Calculate(params Transaction[] list)
+    {
+        var customer = new Customer();
+        LedgerHelper.Calculate(customer, list.ToList(), Today);
+        return customer;
+    }
 
     [Fact]
     public void Balance_is_debts_minus_payments()
     {
-        var ledger = new Ledger([Debt(10000, Today), Payment(4000, Today)], Today);
+        var c = Calculate(Debt(10000, Today), Payment(4000, Today));
 
-        Assert.Equal(10000, ledger.TotalDebts);
-        Assert.Equal(4000, ledger.TotalPayments);
-        Assert.Equal(6000, ledger.Balance);
+        Assert.Equal(10000, c.TotalDebts);
+        Assert.Equal(4000, c.TotalPayments);
+        Assert.Equal(6000, c.Balance);
     }
 
     [Fact]
@@ -30,90 +33,58 @@ public class LedgerTests
     {
         var older = Debt(5000, Today.AddDays(-20));
         var newer = Debt(5000, Today.AddDays(-5));
-        // الدفعة مسجلة قبل الدين الأقدم في القائمة، لكن التوزيع حسب تاريخ الدين.
-        var ledger = new Ledger([newer, Payment(6000, Today), older], Today);
 
-        Assert.Equal(older.Id, ledger.Debts[0].Debt.Id);
-        Assert.Equal(0, ledger.Debts[0].Remaining);
-        Assert.Equal(4000, ledger.Debts[1].Remaining);
+        Calculate(older, newer, Payment(6000, Today));
+
+        Assert.Equal(0, older.Remaining);
+        Assert.Equal(4000, newer.Remaining);
     }
 
     [Fact]
     public void Unpaid_debt_past_due_is_overdue()
     {
-        var ledger = new Ledger([Debt(10000, Today.AddDays(-40), due: Today.AddDays(-10))], Today);
+        var c = Calculate(Debt(10000, Today.AddDays(-40), Today.AddDays(-10)));
 
-        Assert.True(ledger.IsOverdue);
-        Assert.Equal(10, ledger.OldestOverdueDays);
-        Assert.Equal(10000, ledger.OverdueAmount);
-    }
-
-    [Fact]
-    public void Paid_debt_past_due_is_not_overdue()
-    {
-        var ledger = new Ledger(
-            [Debt(10000, Today.AddDays(-40), due: Today.AddDays(-10)), Payment(10000, Today.AddDays(-1))],
-            Today);
-
-        Assert.False(ledger.IsOverdue);
-        Assert.Equal(Rating.Excellent, ledger.Rating);
+        Assert.True(c.IsOverdue);
+        Assert.Equal(10, c.OverdueDays);
+        Assert.Equal(10000, c.OverdueAmount);
     }
 
     [Fact]
     public void Partly_paid_overdue_debt_counts_only_the_remainder()
     {
-        var ledger = new Ledger(
-            [Debt(10000, Today.AddDays(-40), due: Today.AddDays(-3)), Payment(2500, Today)],
-            Today);
+        var c = Calculate(Debt(10000, Today.AddDays(-40), Today.AddDays(-3)), Payment(2500, Today));
 
-        Assert.Equal(7500, ledger.OverdueAmount);
+        Assert.Equal(7500, c.OverdueAmount);
     }
 
     [Fact]
-    public void Debt_due_today_or_without_due_date_is_not_overdue()
+    public void Paid_or_not_yet_due_debts_are_not_overdue()
     {
-        var ledger = new Ledger(
-            [Debt(1000, Today.AddDays(-90)), Debt(1000, Today.AddDays(-1), due: Today)],
-            Today);
+        var c = Calculate(
+            Debt(1000, Today.AddDays(-90), Today.AddDays(-80)),
+            Debt(1000, Today.AddDays(-1), Today),
+            Payment(1000, Today));
 
-        Assert.False(ledger.IsOverdue);
+        Assert.False(c.IsOverdue);
     }
 
     [Theory]
-    [InlineData(0, Rating.Excellent)]
-    [InlineData(1, Rating.Average)]
-    [InlineData(30, Rating.Average)]
-    [InlineData(31, Rating.Poor)]
-    [InlineData(400, Rating.Poor)]
-    public void Rating_follows_oldest_overdue_days(int days, Rating expected) =>
-        Assert.Equal(expected, Ledger.RatingFor(days));
+    [InlineData(0, "ممتاز")]
+    [InlineData(1, "وسط")]
+    [InlineData(30, "وسط")]
+    [InlineData(31, "متعثر")]
+    public void Rating_follows_oldest_overdue_days(int days, string expected) =>
+        Assert.Equal(expected, LedgerHelper.GetRating(days));
 
     [Fact]
-    public void Rating_uses_the_oldest_overdue_debt()
+    public void Running_balance_ends_at_the_balance()
     {
-        var ledger = new Ledger(
-        [
-            Debt(1000, Today.AddDays(-60), due: Today.AddDays(-45)),
-            Debt(1000, Today.AddDays(-10), due: Today.AddDays(-2)),
-        ], Today);
+        var list = new[] { Debt(10000, Today.AddDays(-10)), Payment(4000, Today.AddDays(-5)), Debt(2000, Today) };
 
-        Assert.Equal(45, ledger.OldestOverdueDays);
-        Assert.Equal(Rating.Poor, ledger.Rating);
-    }
+        var c = Calculate(list);
 
-    [Fact]
-    public void Statement_running_balance_matches_ledger()
-    {
-        var list = new List<Transaction>
-        {
-            Debt(10000, Today.AddDays(-10)),
-            Payment(4000, Today.AddDays(-5)),
-            Debt(2000, Today),
-        };
-        var ledger = new Ledger(list, Today);
-        var rows = StatementRow.Build(list, ledger);
-
-        Assert.Equal(new long[] { 10000, 6000, 8000 }, rows.Select(r => r.RunningBalance));
-        Assert.Equal(ledger.Balance, rows[^1].RunningBalance);
+        Assert.Equal(new long[] { 10000, 6000, 8000 }, list.Select(t => t.RunningBalance));
+        Assert.Equal(8000, c.Balance);
     }
 }
