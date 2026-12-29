@@ -12,13 +12,14 @@ namespace Amanah
         // All customers loaded from the database
         List<Customer> customers = new List<Customer>();
 
-        public MainWindow()
+        public MainWindow(string username)
         {
             InitializeComponent();
 
+            txtUser.Text = "المستخدم: " + username;
+
             try
             {
-                DatabaseHelper.InitializeDatabase();
                 LoadData();
             }
             catch (Exception ex)
@@ -236,6 +237,15 @@ namespace Amanah
             settingsWindow.ShowDialog();
             ClearFields();
             LoadData();
+        }
+
+        // Logout Button: back to the login window
+        private void Logout_Click(object sender, RoutedEventArgs e)
+        {
+            LoginWindow loginWindow = new LoginWindow();
+            loginWindow.Show();
+
+            Close();
         }
 
         private void Clear_Click(object sender, RoutedEventArgs e)

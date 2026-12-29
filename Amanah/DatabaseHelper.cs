@@ -64,6 +64,13 @@ namespace Amanah
                     ReminderText TEXT NOT NULL
                 );
 
+                -- NOCASE: Ahmad and ahmad are the same user
+                CREATE TABLE IF NOT EXISTS Users (
+                    Id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Username     TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    PasswordHash TEXT NOT NULL
+                );
+
                 INSERT OR IGNORE INTO Settings (Id, ShopName, Currency, ReminderText)
                 VALUES (1, 'محلي', 'ل.س', @ReminderText);";
 
@@ -71,6 +78,56 @@ namespace Amanah
                 {
                     command.Parameters.AddWithValue("@ReminderText", Settings.DefaultReminderText);
                     command.ExecuteNonQuery();
+                }
+            }
+        }
+
+        // Add User (sign up), returns false if the username is already taken
+        public static bool AddUser(string username, string password)
+        {
+            using (SqliteConnection connection = GetConnection())
+            {
+                connection.Open();
+
+                string query = @"INSERT INTO Users (Username, PasswordHash)
+                                 VALUES (@Username, @PasswordHash)";
+
+                using (SqliteCommand command = new SqliteCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Username", username);
+                    command.Parameters.AddWithValue("@PasswordHash", PasswordHelper.HashPassword(password));
+
+                    try
+                    {
+                        command.ExecuteNonQuery();
+                        return true;
+                    }
+                    catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
+                    {
+                        // 19 = UNIQUE rule: this username already exists
+                        return false;
+                    }
+                }
+            }
+        }
+
+        // Validate User (login)
+        public static bool ValidateUser(string username, string password)
+        {
+            using (SqliteConnection connection = GetConnection())
+            {
+                connection.Open();
+
+                string query = "SELECT PasswordHash FROM Users WHERE Username = @Username";
+
+                using (SqliteCommand command = new SqliteCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Username", username);
+
+                    string? storedHash = (string?)command.ExecuteScalar();
+
+                    // null = no user with this name
+                    return storedHash != null && PasswordHelper.VerifyPassword(password, storedHash);
                 }
             }
         }
