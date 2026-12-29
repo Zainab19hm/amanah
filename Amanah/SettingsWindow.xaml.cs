@@ -21,6 +21,7 @@ namespace Amanah
                 txtShopName.Text = settings.ShopName;
                 txtCurrency.Text = settings.Currency;
                 txtReminder.Text = settings.ReminderText;
+                txtAiKey.Password = AiHelper.LoadKey();
             }
             catch (Exception ex)
             {
@@ -49,6 +50,8 @@ namespace Amanah
                     ReminderText = txtReminder.Text.Trim()
                 });
 
+                AiHelper.SaveKey(txtAiKey.Password);
+
                 MessageHelper.Info("حُفظت الإعدادات.");
             }
             catch (Exception ex)
@@ -61,6 +64,36 @@ namespace Amanah
         private void ResetReminder_Click(object sender, RoutedEventArgs e)
         {
             txtReminder.Text = Settings.DefaultReminderText;
+        }
+
+        // Write with AI Button: puts the new text in the box, the user reads it then saves
+        private async void WriteWithAi_Click(object sender, RoutedEventArgs e)
+        {
+            btnWriteWithAi.IsEnabled = false;
+            btnWriteWithAi.Content = "جارٍ الكتابة...";
+
+            try
+            {
+                txtReminder.Text = await AiHelper.WriteReminder(txtAiKey.Password, cmbTone.Text);
+                txtReminder.Focus();
+            }
+            catch (Exception ex)
+            {
+                App.LogError(ex);
+
+                // The user may have closed the window while waiting
+                if (IsLoaded) MessageHelper.Warning(ex.Message);
+            }
+            finally
+            {
+                btnWriteWithAi.IsEnabled = true;
+                btnWriteWithAi.Content = "اكتب النص";
+            }
+        }
+
+        private void GetAiKey_Click(object sender, RoutedEventArgs e)
+        {
+            Process.Start(new ProcessStartInfo("https://aistudio.google.com/apikey") { UseShellExecute = true });
         }
 
         // Backup Button

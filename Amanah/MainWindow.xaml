@@ -183,15 +183,20 @@
 
                 <StackPanel>
                     <TextBlock x:Name="txtShopName" Text="أمانة" FontSize="24" FontWeight="Bold" Foreground="White"/>
-                    <TextBlock Text="دفتر ديون الزبائن" Foreground="#BFDBFE" Margin="0,3,0,0"/>
+                    <TextBlock x:Name="txtUser" Foreground="#BFDBFE" Margin="0,3,0,0"/>
                 </StackPanel>
 
-                <Button Grid.Column="1"
-                        Content="الإعدادات"
-                        Background="#1E3A5F"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource RoundedButton}"
-                        Click="Settings_Click"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="الإعدادات"
+                            Background="#1E3A5F"
+                            Style="{StaticResource RoundedButton}"
+                            Click="Settings_Click"/>
+                    <Button Content="تسجيل الخروج"
+                            Margin="8,0,0,0"
+                            Background="#1E3A5F"
+                            Style="{StaticResource RoundedButton}"
+                            Click="Logout_Click"/>
+                </StackPanel>
             </Grid>
         </Border>
 

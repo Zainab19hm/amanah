@@ -74,6 +74,15 @@
             </Setter>
         </Style>
 
+        <!-- ========== PasswordBox ========== -->
+        <Style TargetType="PasswordBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
         <!-- ========== Rounded Button ========== -->
         <Style x:Key="RoundedButton" TargetType="Button">
             <Setter Property="Height" Value="38"/>
@@ -128,6 +137,36 @@
                              AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"/>
                     <TextBlock Text="يمكنك استخدام: {name} اسم الزبون، {balance} الرصيد، {currency} العملة، {shop} اسم المحل."
                                TextWrapping="Wrap" Foreground="{StaticResource TextMuted}" Margin="0,0,0,14"/>
+
+                    <!-- ========== Write with AI (optional) ========== -->
+                    <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1"
+                            CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="كتابة النص بالذكاء الاصطناعي (اختياري)" FontSize="14" FontWeight="Bold" Foreground="#1E3A5F"/>
+                            <TextBlock Text="يحتاج إلى الإنترنت. تُرسل النبرة فقط إلى Google، ولا تُرسل أسماء الزبائن ولا ديونهم."
+                                       TextWrapping="Wrap" Foreground="{StaticResource TextMuted}" Margin="0,3,0,12"/>
+
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Margin="0,0,0,5">
+                                    <Hyperlink Click="GetAiKey_Click">احصل على مفتاح مجاني</Hyperlink>
+                                </TextBlock>
+                                <TextBlock Text="مفتاح Gemini" Style="{StaticResource FieldLabel}"/>
+                            </DockPanel>
+                            <PasswordBox x:Name="txtAiKey" MaxLength="300"/>
+
+                            <TextBlock Text="النبرة" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox x:Name="cmbTone" Width="170" Height="38" Padding="10,0" SelectedIndex="0"
+                                          VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="ودّية"/>
+                                    <ComboBoxItem Content="رسمية"/>
+                                    <ComboBoxItem Content="حازمة ومهذبة"/>
+                                </ComboBox>
+                                <Button x:Name="btnWriteWithAi" Content="اكتب النص" Margin="8,0,0,0" MinWidth="130"
+                                        Style="{StaticResource RoundedButton}" Click="WriteWithAi_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
                     <StackPanel Orientation="Horizontal">
                         <Button Content="حفظ الإعدادات" Style="{StaticResource RoundedButton}" Click="Save_Click"/>
